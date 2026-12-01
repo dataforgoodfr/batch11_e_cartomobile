@@ -14,7 +14,7 @@ from e_cartomobile.infra.database.sql_connection import get_db_connector
 FILENAME = "voitures-rechargeables-par-commune"
 IMMATRICULATIONS_FILENAME = os.path.join(DATA_PATH, FILENAME + ".csv")
 URL = "https://object.files.data.gouv.fr/hydra-parquet/hydra-parquet/90e0d717-deda-4bdc-9987-f82faac5bc93.parquet"  # parquet
-
+URL_CSV = "https://www.data.gouv.fr/fr/datasets/r/90e0d717-deda-4bdc-9987-f82faac5bc93"  # csv
 
 def get_immatriculations_data_local() -> pd.DataFrame:
     if not Path(IMMATRICULATIONS_FILENAME).is_file():
@@ -34,7 +34,10 @@ def get_immatriculations_data_local() -> pd.DataFrame:
 
 
 def get_immatriculations_data_online() -> pd.DataFrame:
-    immatriculations = pd.read_parquet(URL)
+    try:
+        immatriculations = pd.read_parquet(URL)
+    except Exception as e: # urllib.error.URLError
+        immatriculations = pd.read_csv(URL_CSV, encoding="iso-8859-1", delimiter=";", dtype={"codgeo": "str", "CODGEO": "str"})
     return immatriculations
 
 
