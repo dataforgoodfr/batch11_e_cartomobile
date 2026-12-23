@@ -40,6 +40,7 @@ def get_immatriculations_data_online() -> pd.DataFrame:
     try:
         immatriculations = pd.read_parquet(URL)
     except Exception as e:  # urllib.error.URLError
+        print(f"Error while downloading the parquet file, backup to CSV: {e}")
         immatriculations = pd.read_csv(
             URL_CSV,
             encoding="iso-8859-1",
