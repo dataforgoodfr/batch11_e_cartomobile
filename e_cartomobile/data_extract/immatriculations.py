@@ -37,7 +37,9 @@ def get_immatriculations_data_online() -> pd.DataFrame:
     try:
         immatriculations = pd.read_parquet(URL)
     except Exception as e: # urllib.error.URLError
-        immatriculations = pd.read_csv(URL_CSV, encoding="iso-8859-1", delimiter=";", dtype={"codgeo": "str", "CODGEO": "str"})
+        immatriculations = pd.read_csv(URL_CSV, encoding="iso-8859-1", delimiter=",", dtype={"codgeo": "str", "CODGEO": "str"})
+        if len(immatriculations.columns) <= 1: # sometimes the csv is separated by ; instead of ,
+            immatriculations = pd.read_csv(URL_CSV, encoding="iso-8859-1", delimiter=";", dtype={"codgeo": "str", "CODGEO": "str"})
     return immatriculations
 
 
